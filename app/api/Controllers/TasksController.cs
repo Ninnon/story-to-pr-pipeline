@@ -16,9 +16,27 @@ public class TasksController : ControllerBase
     }
 
     [HttpGet]
-    public ActionResult<IEnumerable<TaskItem>> GetAll()
+    public ActionResult<IEnumerable<TaskItem>> GetAll(
+        [FromQuery] string? status,
+        [FromQuery] string? assignee,
+        [FromQuery] bool unassignedOnly = false)
     {
-        return Ok(_store.GetAll());
+        Models.TaskStatus? parsedStatus = null;
+        if (!string.IsNullOrWhiteSpace(status) && Enum.TryParse<Models.TaskStatus>(status, ignoreCase: true, out var s))
+        {
+            parsedStatus = s;
+        }
+
+        var filterUnassigned = unassignedOnly || (Request.Query.ContainsKey("assignee") && string.IsNullOrEmpty(assignee));
+
+        var query = new TaskQuery
+        {
+            Status = parsedStatus,
+            Assignee = filterUnassigned ? null : assignee,
+            UnassignedOnly = filterUnassigned ? true : null
+        };
+
+        return Ok(_store.GetAll(query));
     }
 
     [HttpGet("{id:guid}")]

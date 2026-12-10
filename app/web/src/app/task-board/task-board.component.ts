@@ -15,6 +15,7 @@ export class TaskBoardComponent implements OnInit {
   private readonly taskService = inject(TaskService);
 
   tasks = signal<TaskItem[]>([]);
+  allTasksForAssignees = signal<TaskItem[]>([]);
   loading = signal(true);
   error = signal<string | null>(null);
 
@@ -22,18 +23,41 @@ export class TaskBoardComponent implements OnInit {
   newAssignee = '';
   newStatus: TaskStatus = 'Todo';
 
+  filterStatus: TaskStatus | 'All' = 'All';
+  filterAssignee: string | 'All' = 'All';
+
   readonly statuses: TaskStatus[] = ['Todo', 'InProgress', 'Done'];
 
   ngOnInit(): void {
     this.refresh();
   }
 
+  assigneeOptions(): string[] {
+    const names = new Set(
+      this.allTasksForAssignees()
+        .map((t) => t.assignee)
+        .filter((a): a is string => !!a && a.trim().length > 0)
+    );
+    return [...names].sort((a, b) => a.localeCompare(b));
+  }
+
+  hasUnassigned(): boolean {
+    return this.allTasksForAssignees().some((t) => !t.assignee?.trim());
+  }
+
+  onFiltersChanged(): void {
+    this.refresh();
+  }
+
   refresh(): void {
     this.loading.set(true);
     this.error.set(null);
-    this.taskService.list().subscribe({
+    this.taskService.list({ status: this.filterStatus, assignee: this.filterAssignee }).subscribe({
       next: (tasks) => {
         this.tasks.set(tasks);
+        if (this.filterStatus === 'All' && this.filterAssignee === 'All') {
+          this.allTasksForAssignees.set(tasks);
+        }
         this.loading.set(false);
       },
       error: () => {
@@ -59,6 +83,7 @@ export class TaskBoardComponent implements OnInit {
       .subscribe({
         next: (created) => {
           this.tasks.update((list) => [...list, created]);
+          this.allTasksForAssignees.update((list) => [...list, created]);
           this.newTitle = '';
           this.newAssignee = '';
           this.newStatus = 'Todo';

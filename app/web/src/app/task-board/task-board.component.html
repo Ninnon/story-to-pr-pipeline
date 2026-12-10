@@ -33,6 +33,33 @@
       </form>
     </section>
 
+    <section class="filters" aria-label="Filters">
+      <h2>Filters</h2>
+      <div class="form-row">
+        <label>
+          Status
+          <select name="filterStatus" [(ngModel)]="filterStatus" (ngModelChange)="onFiltersChanged()">
+            <option value="All">All</option>
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ statusLabel(s) }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          Assignee
+          <select name="filterAssignee" [(ngModel)]="filterAssignee" (ngModelChange)="onFiltersChanged()">
+            <option value="All">All assignees</option>
+            @if (hasUnassigned()) {
+              <option value="Unassigned">Unassigned</option>
+            }
+            @for (name of assigneeOptions(); track name) {
+              <option [value]="name">{{ name }}</option>
+            }
+          </select>
+        </label>
+      </div>
+    </section>
+
     <section aria-label="Task list">
       <h2>Tasks ({{ tasks().length }})</h2>
       <ul class="task-list">
