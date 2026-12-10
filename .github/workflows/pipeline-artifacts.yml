@@ -1,0 +1,34 @@
+name: pipeline-artifacts
+
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+jobs:
+  verify-links:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check PR body for pipeline artifacts
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_LABELS: ${{ toJson(github.event.pull_request.labels) }}
+        run: |
+          set -euo pipefail
+          body="${PR_BODY:-}"
+          # Skip check for PRs that do not mention pipeline runs
+          if ! echo "$body" | grep -qi 'pipeline-run'; then
+            if echo "$PR_LABELS" | grep -qi 'pipeline'; then
+              echo "PR has pipeline label but no pipeline-run path in body"
+              exit 1
+            fi
+            echo "Not a pipeline PR; skipping artifact check."
+            exit 0
+          fi
+          for file in 01-story.md 02-spec.md 03-devils-advocate.md 04-implementation-notes.md; do
+            if ! echo "$body" | grep -q "$file"; then
+              echo "Missing reference to $file in PR description"
+              exit 1
+            fi
+          done
+          echo "All required artifact filenames referenced in PR body."

@@ -1,0 +1,29 @@
+# Dependencies and build outputs
+**/node_modules/
+**/dist/
+**/bin/
+**/obj/
+**/.angular/
+
+# IDE
+.idea/
+*.user
+*.suo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Playwright
+**/test-results/
+**/playwright-report/
+
+# Local env
+.env
+.env.*
+!.env.example
+
+# SQLite (if enabled later)
+*.db
+*.db-shm
+*.db-wal

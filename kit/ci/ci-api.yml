@@ -1,0 +1,30 @@
+name: api
+
+on:
+  push:
+    paths:
+      - 'app/api/**'
+      - 'app/api.tests/**'
+      - 'global.json'
+      - 'kit/ci/ci-api.yml'
+      - '.github/workflows/ci-api.yml'
+  pull_request:
+    paths:
+      - 'app/api/**'
+      - 'app/api.tests/**'
+      - 'global.json'
+      - 'kit/ci/ci-api.yml'
+      - '.github/workflows/ci-api.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Restore and test
+        run: dotnet test app/api.tests/TaskBoard.Api.Tests.csproj --configuration Release
+      - name: Build API
+        run: dotnet build app/api/TaskBoard.Api.csproj --configuration Release --no-restore

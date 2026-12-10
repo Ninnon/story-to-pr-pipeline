@@ -1,0 +1,14 @@
+---
+description: Angular conventions for the sample / client web app
+globs: app/web/**/*
+alwaysApply: false
+---
+
+# Angular (standalone)
+
+- Use **standalone components**; prefer `inject()` over constructor DI for new code.
+- Keep API access in typed **services**; components handle display and user events.
+- Use signals where they simplify local UI state.
+- Match existing naming: `*.component.ts`, `*.service.ts`, `*.model.ts`.
+- Prefer reactive forms for complex validation; template-driven is acceptable for small demo forms.
+- Environment-specific API URLs should come from configuration, not hard-coded production hosts (localhost is fine for demo).
