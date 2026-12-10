@@ -1,0 +1,14 @@
+---
+description: Testing expectations for pipeline implementations
+globs: "{app/web/**/*,app/api/**/*,app/api.tests/**/*}"
+alwaysApply: false
+---
+
+# Testing expectations
+
+- Every user-facing behavior in acceptance criteria should have an **automated test** (API integration or Angular component/service test).
+- API: xUnit + `Microsoft.AspNetCore.Mvc.Testing` for HTTP contract tests.
+- Web: Karma/Jasmine (default Angular CLI) with `ChromeHeadless` in CI.
+- Record test commands and results in `04-implementation-notes.md`.
+- Optional: Playwright/Cypress smoke — keep minimal and stable.
+- Do not weaken tests only to make CI green; fix the implementation or adjust the spec with reviewer agreement.

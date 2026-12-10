@@ -1,0 +1,13 @@
+---
+description: Story-to-PR pipeline guardrails — human review required
+alwaysApply: true
+---
+
+# Pipeline guardrails
+
+- **Never merge** pull requests automatically. Do not use `gh pr merge`, auto-merge, or push to the default branch to deliver story work.
+- **Always open a PR** for human review with CI green (or explain failures in the PR body).
+- **No secrets**: never commit API keys, connection strings with passwords, or `.env` files with real credentials.
+- **No customer data** or employer-specific code names in the repository.
+- Link pipeline artifacts in every story PR: story, spec, devil's-advocate review, implementation notes.
+- When unsure about scope, stop and document open questions in the spec — do not guess production behavior.

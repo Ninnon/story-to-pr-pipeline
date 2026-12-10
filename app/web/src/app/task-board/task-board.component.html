@@ -1,0 +1,56 @@
+<main class="board">
+  <header>
+    <h1>Team task board</h1>
+    <p class="subtitle">Demo app for the story-to-PR pipeline (Angular + .NET).</p>
+  </header>
+
+  @if (loading()) {
+    <p class="status" role="status">Loading tasks…</p>
+  } @else if (error()) {
+    <p class="error" role="alert">{{ error() }}</p>
+    <button type="button" (click)="refresh()">Retry</button>
+  } @else {
+    <section class="add-form" aria-label="Add task">
+      <h2>Add task</h2>
+      <form (ngSubmit)="addTask()" class="form-row">
+        <label>
+          Title
+          <input name="title" [(ngModel)]="newTitle" required maxlength="200" />
+        </label>
+        <label>
+          Assignee
+          <input name="assignee" [(ngModel)]="newAssignee" maxlength="100" />
+        </label>
+        <label>
+          Status
+          <select name="status" [(ngModel)]="newStatus">
+            @for (s of statuses; track s) {
+              <option [value]="s">{{ statusLabel(s) }}</option>
+            }
+          </select>
+        </label>
+        <button type="submit">Add</button>
+      </form>
+    </section>
+
+    <section aria-label="Task list">
+      <h2>Tasks ({{ tasks().length }})</h2>
+      <ul class="task-list">
+        @for (task of tasks(); track task.id) {
+          <li class="task-card">
+            <div class="task-title">{{ task.title }}</div>
+            @if (task.description) {
+              <p class="task-desc">{{ task.description }}</p>
+            }
+            <div class="meta">
+              <span class="pill status-{{ task.status }}">{{ statusLabel(task.status) }}</span>
+              @if (task.assignee) {
+                <span class="pill assignee">{{ task.assignee }}</span>
+              }
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+  }
+</main>

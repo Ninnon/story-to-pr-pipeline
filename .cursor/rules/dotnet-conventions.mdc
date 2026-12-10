@@ -1,0 +1,14 @@
+---
+description: ASP.NET Core Web API conventions
+globs: app/api/**/*
+alwaysApply: false
+---
+
+# .NET 8 Web API
+
+- Use **controllers** + DTOs/records for requests; keep domain types in `Models/`.
+- Register services in `Program.cs`; prefer interfaces for stores/repositories.
+- Return appropriate HTTP status codes (`201 Created` with location for POST).
+- Enable CORS only for known dev origins unless client requirements say otherwise.
+- Use `partial class Program` for integration tests with `WebApplicationFactory`.
+- Avoid ambiguous type names (e.g. alias custom `TaskStatus` vs `System.Threading.Tasks.TaskStatus`).

@@ -1,0 +1,34 @@
+name: User story (pipeline intake)
+description: Start a story-to-PR pipeline run
+title: "Story: "
+labels: ["user-story", "pipeline"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this form for **stage 1 — intake**. Artifacts should land under `docs/pipeline-run-XXX/01-story.md`.
+  - type: textarea
+    id: story
+    attributes:
+      label: User story
+      description: "As a … I want … so that …"
+      placeholder: As a team member, I want …
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      description: Numbered, testable criteria
+    validations:
+      required: true
+  - type: textarea
+    id: out_of_scope
+    attributes:
+      label: Out of scope
+      description: What we are explicitly not doing
+  - type: input
+    id: run_id
+    attributes:
+      label: Pipeline run id (optional)
+      placeholder: "001"
