@@ -54,4 +54,45 @@ public class TasksApiTests : IClassFixture<WebApplicationFactory<Program>>
         var response = await _client.PostAsJsonAsync("/api/tasks", payload);
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
+
+    [Fact]
+    public async Task GetTasks_FilterByStatus_ReturnsSubset()
+    {
+        var response = await _client.GetAsync("/api/tasks?status=Done");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var tasks = await response.Content.ReadFromJsonAsync<List<TaskItem>>(JsonOptions);
+        Assert.NotNull(tasks);
+        Assert.All(tasks!, t => Assert.Equal(ApiTaskStatus.Done, t.Status));
+    }
+
+    [Fact]
+    public async Task GetTasks_FilterByAssignee_ReturnsSubset()
+    {
+        var response = await _client.GetAsync("/api/tasks?assignee=Alex");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var tasks = await response.Content.ReadFromJsonAsync<List<TaskItem>>(JsonOptions);
+        Assert.NotNull(tasks);
+        Assert.Contains(tasks!, t => t.Title.Contains("project board"));
+    }
+
+    [Fact]
+    public async Task GetTasks_CombinedFilters_ReturnsIntersection()
+    {
+        var response = await _client.GetAsync("/api/tasks?status=Todo&assignee=Jordan");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var tasks = await response.Content.ReadFromJsonAsync<List<TaskItem>>(JsonOptions);
+        Assert.NotNull(tasks);
+        Assert.Single(tasks!);
+        Assert.Equal("Write API tests", tasks[0].Title);
+    }
+
+    [Fact]
+    public async Task GetTasks_UnassignedFilter_ReturnsOnlyUnassigned()
+    {
+        var response = await _client.GetAsync("/api/tasks?assignee=");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var tasks = await response.Content.ReadFromJsonAsync<List<TaskItem>>(JsonOptions);
+        Assert.NotNull(tasks);
+        Assert.All(tasks!, t => Assert.True(string.IsNullOrWhiteSpace(t.Assignee)));
+    }
 }

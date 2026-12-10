@@ -40,15 +40,38 @@ public sealed class InMemoryTaskStore : ITaskStore
                 Description = "README and templates for consultants.",
                 Status = ApiTaskStatus.Done,
                 Assignee = "Alex"
+            },
+            new TaskItem
+            {
+                Id = Guid.Parse("44444444-4444-4444-4444-444444444444"),
+                Title = "Triage backlog",
+                Description = "Unassigned housekeeping item.",
+                Status = ApiTaskStatus.Todo,
+                Assignee = null
             }
         ]);
     }
 
-    public IReadOnlyList<TaskItem> GetAll()
+    public IReadOnlyList<TaskItem> GetAll(TaskQuery? query = null)
     {
         lock (_lock)
         {
-            return _tasks.OrderBy(t => t.CreatedAt).ToList();
+            IEnumerable<TaskItem> items = _tasks;
+            if (query?.Status is { } status)
+            {
+                items = items.Where(t => t.Status == status);
+            }
+
+            if (query?.UnassignedOnly == true)
+            {
+                items = items.Where(t => string.IsNullOrWhiteSpace(t.Assignee));
+            }
+            else if (query?.Assignee is { } assignee)
+            {
+                items = items.Where(t => string.Equals(t.Assignee, assignee, StringComparison.OrdinalIgnoreCase));
+            }
+
+            return items.OrderBy(t => t.CreatedAt).ToList();
         }
     }
 
